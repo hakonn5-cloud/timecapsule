@@ -83,7 +83,7 @@ $navLink = function (string $key, string $href, string $label) use ($nav): strin
   <div class="container">
     <?php /* Shows which machine answered, which database host it uses and where files are stored. */ ?>
     Served by <code><?= e(gethostname()) ?></code> · DB: <code><?= e(config('DB_HOST', 'localhost')) ?></code> · Files: <code>S3 (<?= e(config('S3_BUCKET', 'not configured')) ?>)</code>
-    <p style="margin-top: 8px; font-weight: bold; color: #ff9900;">LR3 · Студент: Zui Artiom · Специальность: Informatică aplicată</p>
+    <p style="margin-top: 8px; font-weight: bold; color: #ff9900;">LR6 · Студент: Zui Artiom · Специальность: Informatică aplicată</p>
   </div>
 </footer>
 

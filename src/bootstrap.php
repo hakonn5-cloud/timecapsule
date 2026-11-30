@@ -42,10 +42,21 @@ if (PHP_SAPI !== 'cli') {
     });
 }
 
-// Sessions are plain files in storage/sessions/.
+// Sessions live in DynamoDB (SESSION_TABLE), so any server can handle any request.
+// Without SESSION_TABLE (local development) they are plain files in storage/sessions/.
 function start_session(): void
 {
-    session_save_path(ROOT_DIR . '/storage/sessions');
+    $table = config('SESSION_TABLE');
+    if ($table !== null && $table !== '') {
+        // Credentials come from the EC2 instance role, like in storage.php.
+        $client = new Aws\DynamoDb\DynamoDbClient([
+            'version' => '2012-08-10',
+            'region' => config('AWS_REGION', 'eu-central-1'),
+        ]);
+        Aws\DynamoDb\SessionHandler::fromClient($client, ['table_name' => $table])->register();
+    } else {
+        session_save_path(ROOT_DIR . '/storage/sessions');
+    }
     session_name('timecapsule_session');
     session_set_cookie_params([
         'httponly' => true,
