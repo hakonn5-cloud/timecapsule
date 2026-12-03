@@ -53,8 +53,12 @@ $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 if ($path !== '/health') {
     start_session();
 
-    // Open due capsules before any page is rendered, so pages always show the current state.
-    open_due_capsules();
+    // On AWS capsules are opened once a minute by the timecapsule-dev-opener Lambda
+    // function (EventBridge Scheduler), not by web requests. Only local development
+    // without EVENTS_TOPIC_ARN still opens due capsules here.
+    if (!events_enabled()) {
+        open_due_capsules();
+    }
 }
 
 foreach ($routes as [$routeMethod, $pattern, $handler]) {
