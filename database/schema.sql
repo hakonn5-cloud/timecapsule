@@ -43,6 +43,11 @@ CREATE INDEX IF NOT EXISTS notifications_user_id_idx ON notifications (user_id);
 ALTER TABLE notifications ADD COLUMN IF NOT EXISTS event_id VARCHAR(64);
 CREATE UNIQUE INDEX IF NOT EXISTS notifications_event_id_key ON notifications (event_id);
 
+-- Individual work: the mailer Lambda sends real e-mails through Amazon SES and keeps
+-- the SES message id. NULL means the e-mail has not been sent (yet).
+ALTER TABLE notifications ADD COLUMN IF NOT EXISTS email_message_id VARCHAR(100);
+ALTER TABLE notifications ADD COLUMN IF NOT EXISTS email_sent_at TIMESTAMP;
+
 -- Built-in "Guest" user, used when AUTH_ENABLED=false.
 -- The password hash is not a valid bcrypt hash, so nobody can log in as guest.
 INSERT INTO users (id, email, password_hash)
