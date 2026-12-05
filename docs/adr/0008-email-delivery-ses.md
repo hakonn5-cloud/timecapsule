@@ -42,6 +42,10 @@
 
 Допущения для 10 000 активных пользователей в месяц: каждый запечатывает 3 капсулы, каждая капсула даёт 2 письма (запечатана и открыта): **60 000 писем в месяц**, средний размер письма 5 КБ (0,3 ГБ). Цены — eu-central-1, декабрь 2026: SES $0.10 за 1 000 писем[^ses-price]; интерфейсный VPC endpoint $0.012 в час на одну зону доступности и $0.01 за ГБ (AWS Price List API, `EUC1-VpcEndpoint-Hours`)[^pl-price]; SNS email $2.00 за 100 000 уведомлений, первые 1 000 бесплатно[^sns-price].
 
+Расчёт для SES проверен в AWS Pricing Calculator[^calc]: регион Europe (Frankfurt), SES `À la carte` с 60 000 писем в месяц стоит **$6.00**, VPC (AWS PrivateLink) с 1 интерфейсным endpoint в 2 зонах и 0,3 ГБ трафика стоит **$17.52**, итого **$23.52 в месяц**. Вместе с Lambda (≈ $0.04) получается ≈ $23.6.
+
+![AWS Pricing Calculator: SES $6.00 + VPC endpoint $17.52 = $23.52 в месяц](../individual/images/11-pricing-calculator.jpg)
+
 | Критерий | Как есть | Без нового сервиса (SNS email) | Amazon SES |
 | --- | --- | --- | --- |
 | Стоимость в месяц при учебной нагрузке | $0 | $0 (меньше 1 000 писем) | Письма ≈ $0; endpoint $0.012 за каждый час работы. Практика: 6 писем ($0.0006) + ≈1 ч endpoint ($0.012). Если не удалять endpoint — $8.76 в месяц |
@@ -92,6 +96,7 @@
 [^ses-price]: Amazon Web Services (2026). _Amazon SES pricing_. Available at: https://aws.amazon.com/ses/pricing/
 [^pl-price]: Amazon Web Services (2026). _AWS PrivateLink pricing_. Available at: https://aws.amazon.com/privatelink/pricing/ (часовая цена для EU (Frankfurt) — из AWS Price List API, `aws pricing get-products --service-code AmazonVPC`).
 [^sns-price]: Amazon Web Services (2026). _Amazon SNS pricing_. Available at: https://aws.amazon.com/sns/pricing/
+[^calc]: Amazon Web Services (2026). _AWS Pricing Calculator_. Available at: https://calculator.aws/
 [^sns-email]: Amazon Web Services (2026). _Email notifications_. Amazon SNS Developer Guide. Available at: https://docs.aws.amazon.com/sns/latest/dg/sns-email-notifications.html
 [^ses-dmarc]: Amazon Web Services (2026). _Complying with DMARC authentication protocol in Amazon SES_. Amazon SES Developer Guide. Available at: https://docs.aws.amazon.com/ses/latest/dg/send-email-authentication-dmarc.html
 [^ses-quotas]: Amazon Web Services (2026). _Service quotas in Amazon SES_. Amazon SES Developer Guide. Available at: https://docs.aws.amazon.com/ses/latest/dg/quotas.html
