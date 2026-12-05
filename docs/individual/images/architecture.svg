@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">TimeCapsule после индивидуальной работы: письма через Amazon SES</title>
+<desc id="desc">Сервер приложения публикует capsule.sealed в тему SNS. Тема доставляет событие в очередь SQS, Lambda-функция timecapsule-dev-mailer в приватной подсети пишет уведомление в RDS и вызывает SES SendEmail через интерфейсный VPC endpoint com.amazonaws.eu-central-1.email. SES доставляет письмо получателю. Права дает политика timecapsule-dev-app-ses-artiom. Тревога CloudWatch следит за возрастом самого старого сообщения в очереди.</desc>
+<defs>
+<marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#2563eb"/></marker>
+<marker id="red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#c0392b"/></marker>
+<marker id="gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#64748b"/></marker>
+</defs>
+<rect width="1600" height="900" fill="white"/>
+<g font-family="Arial, DejaVu Sans, sans-serif">
+<text x="30" y="38" font-size="26" fill="#172b45" font-weight="700">TimeCapsule: настоящие письма через Amazon SES</text>
+<text x="30" y="63" font-size="16" fill="#64748b">Индивидуальная работа, вариант B · Zui Artiom · IA2403 · 05.12.2026 · красным выделено новое</text>
+
+<rect x="200" y="85" width="1130" height="790" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+<text x="220" y="113" font-size="19" fill="#172b45" font-weight="700">AWS Region: eu-central-1 (Frankfurt)</text>
+
+<rect x="220" y="130" width="720" height="725" rx="12" fill="#fff" stroke="#7652b1" stroke-width="2"/>
+<text x="240" y="157" font-size="18" fill="#7652b1" font-weight="700">VPC timecapsule-dev-vpc · 10.28.0.0/16</text>
+
+<rect x="240" y="172" width="680" height="150" rx="10" fill="#f0fdf4" stroke="#16804a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="258" y="196" font-size="15" fill="#16804a" font-weight="700">Публичная подсеть</text>
+<rect x="300" y="210" width="400" height="95" rx="8" fill="#fff" stroke="#16804a" stroke-width="2"/>
+<text x="318" y="237" font-size="17" font-weight="700" fill="#172b45">Сервер приложения timecapsule-dev-app</text>
+<text x="318" y="261" font-size="14" fill="#334155">«Seal capsule» → sns:Publish (без изменений)</text>
+<text x="318" y="283" font-size="14" fill="#c0392b">страница Notifications: колонка «E-mail» (Sent / Not sent)</text>
+
+<rect x="240" y="345" width="680" height="490" rx="10" fill="#f5f3ff" stroke="#7652b1" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="258" y="369" font-size="15" fill="#7652b1" font-weight="700">Приватные подсети private-a, private-b · без выхода в интернет</text>
+
+<rect x="270" y="390" width="330" height="170" rx="8" fill="#fff" stroke="#c46b00" stroke-width="2"/>
+<text x="288" y="417" font-size="17" font-weight="700" fill="#172b45">λ timecapsule-dev-mailer</text>
+<text x="288" y="442" font-size="14" fill="#334155">INSERT notifications … ON CONFLICT</text>
+<text x="288" y="464" font-size="14" fill="#c0392b">sesv2.send_email(MAIL_FROM → получатель)</text>
+<text x="288" y="486" font-size="14" fill="#c0392b">UPDATE email_message_id, email_sent_at</text>
+<text x="288" y="508" font-size="14" fill="#334155">ошибка SES → batchItemFailures → повтор</text>
+<text x="288" y="530" font-size="14" fill="#c0392b">роль: + timecapsule-dev-app-ses-artiom</text>
+<text x="288" y="550" font-size="13" fill="#64748b">MAIL_DELAY_SECONDS (имитация) удалён</text>
+
+<rect x="270" y="610" width="330" height="100" rx="8" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+<text x="288" y="637" font-size="17" font-weight="700" fill="#172b45">RDS PostgreSQL</text>
+<text x="288" y="661" font-size="14" fill="#334155">notifications.event_id UNIQUE</text>
+<text x="288" y="683" font-size="14" fill="#c0392b">+ email_message_id, email_sent_at</text>
+
+<rect x="640" y="390" width="260" height="170" rx="8" fill="#fff5f5" stroke="#c0392b" stroke-width="2.5"/>
+<text x="658" y="417" font-size="17" font-weight="700" fill="#c0392b">Interface VPC endpoint</text>
+<text x="658" y="441" font-size="14" fill="#334155">timecapsule-dev-ses-endpoint</text>
+<text x="658" y="463" font-size="14" fill="#334155">com.amazonaws.eu-central-1.email</text>
+<text x="658" y="485" font-size="14" fill="#334155">ENI в private-a, private DNS</text>
+<text x="658" y="507" font-size="14" fill="#334155">SG ses-endpoint-sg: 443 от lambda-sg</text>
+<text x="658" y="529" font-size="14" fill="#c0392b" font-weight="700">$0.012/ч ≈ $8.76/мес</text>
+
+<rect x="640" y="610" width="260" height="100" rx="8" fill="#fff" stroke="#64748b" stroke-width="1.5"/>
+<text x="658" y="637" font-size="15" font-weight="700" fill="#172b45">Security Groups</text>
+<text x="658" y="660" font-size="13" fill="#334155">lambda-sg → rds-sg :5432</text>
+<text x="658" y="681" font-size="13" fill="#334155">lambda-sg → ses-endpoint-sg :443</text>
+
+<rect x="980" y="150" width="320" height="90" rx="8" fill="#fff" stroke="#c46b00" stroke-width="2"/>
+<text x="998" y="177" font-size="17" font-weight="700" fill="#172b45">Тема SNS timecapsule-dev-events</text>
+<text x="998" y="202" font-size="14" fill="#334155">capsule.sealed</text>
+
+<rect x="980" y="270" width="320" height="110" rx="8" fill="#fff" stroke="#c46b00" stroke-width="2"/>
+<text x="998" y="297" font-size="17" font-weight="700" fill="#172b45">SQS timecapsule-dev-mail</text>
+<text x="998" y="321" font-size="14" fill="#334155">видимость 180 с · 3 попытки → DLQ</text>
+<text x="998" y="343" font-size="14" fill="#334155">DLQ timecapsule-dev-mail-dlq (14 дней)</text>
+<text x="998" y="365" font-size="14" fill="#c0392b">тревога timecapsule-dev-mail-stuck ≥ 120 с</text>
+
+<rect x="980" y="430" width="320" height="140" rx="8" fill="#fff5f5" stroke="#c0392b" stroke-width="2.5"/>
+<text x="998" y="458" font-size="18" font-weight="700" fill="#c0392b">Amazon SES</text>
+<text x="998" y="483" font-size="14" fill="#334155">identity: адрес отправителя (проверен)</text>
+<text x="998" y="505" font-size="14" fill="#334155">sandbox: 200 писем/сутки, 1 письмо/с</text>
+<text x="998" y="527" font-size="14" fill="#334155">только проверенные получатели</text>
+<text x="998" y="549" font-size="14" fill="#c0392b" font-weight="700">$0.10 за 1000 писем</text>
+
+<rect x="30" y="215" width="140" height="80" rx="8" fill="#fff" stroke="#172b45" stroke-width="2"/>
+<text x="48" y="248" font-size="16" font-weight="700" fill="#172b45">Браузер</text>
+<text x="48" y="272" font-size="14" fill="#334155">Seal capsule</text>
+
+<rect x="1380" y="455" width="190" height="90" rx="8" fill="#fff" stroke="#c0392b" stroke-width="2.5"/>
+<text x="1398" y="488" font-size="16" font-weight="700" fill="#172b45">Почта</text>
+<text x="1398" y="512" font-size="14" fill="#334155">получателя</text>
+<text x="1398" y="532" font-size="13" fill="#64748b">(Gmail: «Спам»)</text>
+
+<line x1="170" y1="255" x2="296" y2="255" stroke="#2563eb" stroke-width="2.5" marker-end="url(#blue)"/>
+<text x="180" y="245" font-size="13" fill="#2563eb">HTTP</text>
+<path d="M700 230 L975 195" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#blue)"/>
+<text x="770" y="200" font-size="13" fill="#2563eb">1. sns:Publish</text>
+<line x1="1140" y1="240" x2="1140" y2="266" stroke="#2563eb" stroke-width="2.5" marker-end="url(#blue)"/>
+<text x="1150" y="258" font-size="13" fill="#2563eb">2. подписка</text>
+<path d="M980 330 L600 420" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#blue)"/>
+<text x="760" y="365" font-size="13" fill="#2563eb">3. опрос (служба Lambda)</text>
+<line x1="435" y1="560" x2="435" y2="606" stroke="#2563eb" stroke-width="2.5" marker-end="url(#blue)"/>
+<text x="445" y="590" font-size="13" fill="#2563eb">4. SQL</text>
+<line x1="600" y1="475" x2="636" y2="475" stroke="#c0392b" stroke-width="3" marker-end="url(#red)"/>
+<text x="603" y="465" font-size="13" fill="#c0392b">5. HTTPS</text>
+<line x1="900" y1="490" x2="976" y2="490" stroke="#c0392b" stroke-width="3" marker-end="url(#red)"/>
+<text x="905" y="480" font-size="13" fill="#c0392b">6. SendEmail</text>
+<line x1="1300" y1="500" x2="1376" y2="500" stroke="#c0392b" stroke-width="3" marker-end="url(#red)"/>
+<text x="1305" y="490" font-size="13" fill="#c0392b">7. SMTP</text>
+</g>
+</svg>
