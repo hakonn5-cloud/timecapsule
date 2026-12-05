@@ -180,7 +180,7 @@
 
 ### Задание 7. Публикация событий из приложения
 
-Изменения в приложении (коммит `e6f46fe`):
+Изменения в приложении (коммит `1b50e6b`):
 
 - [src/events.php](../../src/events.php): клиент SNS из AWS SDK и `event_capsule_sealed()`, которое публикует `capsule.sealed` с атрибутом `type`. Ключей нет: SDK берёт права из роли сервера.
 - [src/controllers/capsules.php](../../src/controllers/capsules.php): после `INSERT` вместо `mail_send()` публикуется событие.
