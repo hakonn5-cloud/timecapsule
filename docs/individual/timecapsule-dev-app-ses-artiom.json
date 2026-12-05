@@ -1,0 +1,16 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "SendFromTimeCapsuleSenderOnly",
+      "Effect": "Allow",
+      "Action": "ses:SendEmail",
+      "Resource": "arn:aws:ses:eu-central-1:<account-id>:identity/<sender-email>",
+      "Condition": {
+        "StringEquals": {
+          "ses:FromAddress": "<sender-email>"
+        }
+      }
+    }
+  ]
+}
